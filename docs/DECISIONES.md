@@ -11,3 +11,7 @@ En ausencia de política institucional, alta disponible, identificador normaliza
 ## ADR-03 · F02 · Arquitectura y controles
 
 En vez de mantener banderas de préstamo y reserva en tres sitios, una vista calcula la proyección desde filas vigentes. WAL y BEGIN IMMEDIATE acotan carreras, a cambio de serializar escritores. Ver [transacciones SQLite](https://www.sqlite.org/lang_transaction.html) y [API Node](https://nodejs.org/api/sqlite.html). Frente a JWT se eligen sesiones revocables según [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html). bcryptjs asíncrono evita binarios externos, exige limitar bytes. Usar CLI Angular con compilación AOT, Express 5, un lockfile y node:test. Versiones de F00 verificadas en npm, sin CLI global. Playwright Core usará navegador local para recorridos y accesibilidad.
+
+## ADR-04 · F11 · Recuperación
+
+Temporizador integrado cada 12 h además del arranque frente a tarea externa obligatoria. Simplifica el prototipo pero requiere proceso activo, espacio vigilado y copias protegidas independientes. Verificar antes de publicar la copia, conservar archivos existentes y restaurar solo a carpeta nueva. No transferir sesiones. Revalidar horario real y RTO con volumen institucional.

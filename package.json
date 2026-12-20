@@ -11,7 +11,10 @@
     "start": "node --env-file-if-exists=.env server/start.js",
     "admin": "node --env-file-if-exists=.env server/admin.js",
     "test": "node --test test/*.test.js",
-    "check": "npm run build && npm test"
+    "check": "npm run build && npm test",
+    "backup": "node --env-file-if-exists=.env server/operations.js backup",
+    "restore": "node --env-file-if-exists=.env server/operations.js restore",
+    "format": "prettier --write \"server/**/*.js\" \"test/**/*.js\" \"web/**/*.{ts,css,html}\""
   },
   "dependencies": {
     "@angular/core": "22.3.4",

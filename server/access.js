@@ -48,15 +48,16 @@ export function access(api,db,dir,origin){
  })
  api.post('/login',async(req,res)=>{
  const now=Date.now(),ip=req.ip
- const recent=(attempts.get(ip)||[]).filter(t=>t>now-60000)
+ const recent=(attempts.get(ip)||[]).filter(t=>t.time>now-60000)
  requireThat(recent.length<10,429,'Espera un minuto antes de reintentar.')
- recent.push(now)
+ const attempted={time:now}
+ recent.push(attempted)
  attempts.set(ip,recent)
  const [name,pass]=credentials(body(req,'username','password'))
  const user=db.prepare('SELECT * FROM users WHERE username=?').get(name)
  const matches=await bcrypt.compare(pass,user?.hash||dummy)
  requireThat(matches&&user,401,'Usuario o contraseña incorrectos.')
- attempts.set(ip,recent.filter(t=>t!==now))
+ attempts.set(ip,attempts.get(ip).filter(t=>t!==attempted))
  expire()
  const token=secret(),csrf=secret()
  store.prepare('DELETE FROM sessions WHERE sid=?').run(req.sid)
