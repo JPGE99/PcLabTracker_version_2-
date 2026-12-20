@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "cli": {
+    "analytics": false
+  },
+  "projects": {
+    "plt": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "web",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "web/main.ts",
+            "index": "web/index.html",
+            "tsConfig": "tsconfig.json",
+            "styles": [
+              "web/styles.css"
+            ],
+            "outputPath": "dist/plt",
+            "outputHashing": "all",
+            "optimization": {
+              "scripts": true,
+              "styles": {
+                "minify": true,
+                "inlineCritical": false
+              },
+              "fonts": false
+            }
+          }
+        }
+      }
+    }
+  }
+}

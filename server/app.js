@@ -1,0 +1,35 @@
+import express from 'express'
+import {open} from './db.js'
+import {fileURLToPath} from 'node:url'
+
+export class Problem extends Error{
+ constructor(status,message){super(message);this.status=status}
+}
+export function requireThat(ok,status=400,message='Revisa los datos ingresados.'){
+ if(!ok) throw new Problem(status,message)
+}
+
+export function create({dir,origin}){
+ const db=open(dir)
+ const app=express()
+ app.disable('x-powered-by')
+ app.use((req,res,next)=>{
+ res.set({'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"})
+ next()
+ })
+ const api=express.Router()
+ app.use('/api/v1',api)
+ api.use((req,res,next)=>{res.set('Cache-Control','no-store');next()})
+ api.get('/health',(req,res)=>res.json({ok:db.prepare('SELECT 1 AS ready').get().ready===1}))
+ api.use(express.json({limit:'16kb'}))
+ api.use((req,res)=>res.status(404).json({error:'Ruta inexistente.'}))
+ app.use(express.static(fileURLToPath(new URL('../dist/plt/browser/',import.meta.url))))
+ app.use((err,req,res,next)=>{
+ if(err instanceof Problem)return res.status(err.status).json({error:err.message})
+ if(err.errcode===5)return res.status(503).json({error:'Sistema ocupado. Intenta de nuevo.'})
+ if((err.errcode&255)===19)return res.status(409).json({error:'Datos duplicados o incompatibles.'})
+ if(err.status>=400&&err.status<500)return res.status(err.status).json({error:'Solicitud inválida.'})
+ res.status(500).json({error:'No se pudo completar la operación.'})
+ })
+ return {app,db,close(){db.close()}}
+}
