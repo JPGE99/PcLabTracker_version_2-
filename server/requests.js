@@ -26,13 +26,18 @@ export function requests(api,db){
  FROM requests r JOIN equipment e ON e.id=r.equipment JOIN users u ON u.id=r.user
  WHERE ? OR r.user=? ORDER BY r.id DESC`).all(Number(admin),req.user.id))
  })
- api.post('/requests/:id/cancel',roles('solicitante'),(req,res)=>{
+ for(const [action,status] of Object.entries({approve:'aprobada',reject:'rechazada',cancel:'cancelada'})){
+ api.post('/requests/:id/'+action,circulation,(req,res)=>{
+ const admin=req.user.role==='admin'
+ requireThat(admin||action==='cancel',403,'Solo administración puede decidir.')
  body(req)
  atomic(db,()=>{
- const r=found(db.prepare('SELECT * FROM requests WHERE id=? AND user=?').get(req.params.id,req.user.id))
- validState(r.status==='pendiente')
- change(db,req,r,'cancelada')
+ const r=found(db.prepare('SELECT * FROM requests WHERE id=? AND (? OR user=?)').get(req.params.id,Number(admin),req.user.id))
+ validState(r.status==='pendiente'||(action==='cancel'&&admin&&r.status==='aprobada'))
+ if(action==='approve')validState(db.prepare('SELECT state FROM catalog WHERE id=?').get(r.equipment).state==='disponible')
+ change(db,req,r,status)
  })
  res.json({ok:true})
  })
+ }
 }

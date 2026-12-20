@@ -9,7 +9,10 @@ interface RequestRow{id:number;expected:string;created:string;status:string;reas
 <article class="panel"><div class="between"><small>SOLICITUD #{{r.id}}</small><span class="tag">{{r.status}}</span></div>
 <h2>{{r.code}} {{r.brand}} {{r.model}}</h2>
 <p>{{r.type}} · {{r.location}}</p><p>{{r.username}} {{r.reason}}</p><p>Creada {{r.created.slice(0,10)}}<br>Devolución solicitada {{r.expected}}</p>
-@if(!admin&&r.status==='pendiente'){<button class="secondary" (click)="act(r,'cancel')">Cancelar solicitud</button>}
+@if(admin&&r.status==='pendiente'){
+<button (click)="act(r,'approve')">Aprobar</button>
+<button class="secondary" (click)="act(r,'reject')">Rechazar</button>}
+@if(r.status==='pendiente'||(admin&&r.status==='aprobada')){<button class="secondary" (click)="act(r,'cancel')">Cancelar solicitud</button>}
 </article>
 }@empty{<p>Sin solicitudes registradas.</p>}
 </div>`})
