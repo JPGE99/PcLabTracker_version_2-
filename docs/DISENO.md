@@ -65,9 +65,9 @@ erDiagram
 - maintenance. Clave, equipo, descripción, inicio, resultado y cierre opcional. Historial de trabajo en events.
 - events. Secuencia, equipo, actor, acción, referencia, nota e instante con desplazamiento. Claves foráneas sin cascada destructiva. Ver migraciones para tipos y restricciones físicas.
 
-## Contrato previsto
+## Contrato implementado
 
-Prefijo /api/v1. GET sin cuerpo. POST y PUT JSON, origen exacto, cookie y cabecera X-CSRF-Token salvo login con origen y JSON. Respuesta objeto o lista, éxito 2xx. Errores con error legible, 400 entrada, 401 sesión, 403 acceso, 404 ausencia, 409 conflicto, 429 límite y 503 contención. Fechas civiles AAAA-MM-DD y eventos ISO con offset.
+Prefijo /api/v1. GET sin cuerpo. POST y PUT JSON, origen exacto, cookie y cabecera X-CSRF-Token salvo login con origen y JSON. Enviar {} para acciones sin campos. Contenido no JSON devuelve 415 y cuerpo mayor de 16 KiB devuelve 413. Respuesta objeto o lista, éxito 2xx. Errores con error legible, 400 entrada, 401 sesión, 403 acceso, 404 ausencia, 409 conflicto, 429 límite y 503 contención. Fechas civiles AAAA-MM-DD y eventos ISO con offset.
 
 | Ruta | Entrada y salida |
 |---|---|
@@ -86,3 +86,18 @@ Prefijo /api/v1. GET sin cuerpo. POST y PUT JSON, origen exacto, cookie y cabece
 Inicio de sesión → inventario filtrable → acciones según perfil → seguimiento, taller o reportes. Formularios muestran restricciones, errores y confirmación. Revalidar todo en servidor. Contra fijación y robo, cookie opaca HttpOnly SameSite Strict, Secure bajo TLS, rotación al entrar, revocación, 30 min inactiva y 8 h absolutas. Contra suplantación validar origen y CSRF, contra enumeración mensajes genéricos y límite por IP. Sin credenciales en navegador persistente ni logs. Confiar solo en proxy local controlado para HTTPS. Cifrado de disco y ACL a cargo del operador. Probar cuerpos y roles inválidos, propiedad, repetición, expiración y rollback.
 
 Cada escritura de negocio comienza con BEGIN IMMEDIATE y relectura. Espera limitada y rollback ante error. Índices únicos parciales refuerzan exclusión. Probar conexiones independientes a un archivo, bloqueo, ciclo HTTP, recarga y navegador real. Medir latencia visible separada de API y ensayar restauración sin sesiones en directorio nuevo.
+
+## Esquemas de detalle
+
+El contrato ejecutable se encuentra en server y test. Las claves numéricas se serializan como números. Las altas de cuenta, equipo, solicitud y entrega devuelven 201, el resto de éxitos 200. Solo login y health son públicos. Respuestas de lectura sin caché. PUT de equipo excluye code, incluso con igual valor. Campos extra en cuerpos de negocio rechazados. Texto ordinario de 1 a 100 caracteres sin controles, motivos, condición y notas hasta 500. Código 1–40 caracteres A–Z, dígitos y guiones bajos o medios. Usuario 3–48 letras ASCII, números, punto y guiones, contraseña de al menos 12 caracteres y máximo 72 bytes. Roles admin, tecnico y solicitante.
+
+| Recurso | Representación relevante |
+|---|---|
+| session | username, role, csrf en memoria. Login rota cookie de sesión |
+| equipment | items, total, available, estimate, today y last. Cada ficha incluye id opaco, type, brand, model, location, state, available (0/1) y occupation. Personal recibe además code, serial y updated. Filtros parciales, available 0/1 y page desde 1 a 999999 de 24 elementos |
+| requests | Lista con id, expected, created, status, reason y ficha breve. Administración recibe también username y code. Cancel solo pendiente propia o por administración según estado |
+| loans | Lista con id de folio, request, delivered, deadline, due, extra, returned, overdue y descripción breve. Administración ve además condition, username y code. Entrega devuelve id y due. days entero 1–7, damaged booleano |
+| maintenance | Para personal, incidencia con code, model, description, started, closed, result y work con at y note. service abre, work añade, resolve cierra, retire y activate exclusivos de administración |
+| reports | from y to por defecto hoy, counts por estado físico, active con folio, code, username, due y overdue, total overdue y events con acción, referencia, nota, instante, código y actor |
+
+El equipo base usa retired 0/1. Ver [migración](../server/migrations/002.sql). Las referencias events.ref se interpretan según acción (solicitud, folio o incidencia). sessions.user es vínculo lógico entre ficheros, validado en cada petición. Eventos visibles solo en informes administrativos, intervenciones visibles al personal. Taller solo permite cierre técnico satisfactorio, con cierre administrativo excepcional al dar de baja.

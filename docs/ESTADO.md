@@ -1,6 +1,6 @@
 # Continuidad · main local
 
-Base de F11A en 9f02bf9. HEAD previsto en el commit que incorpora [este informe](fases/F11A.md). Consultar git log --oneline y git status -sb para comprobarlo. Sin push.
+Base de F11B en a519882. HEAD previsto en el commit que incorpora [este informe](fases/F11B.md). Consultar git log --oneline y git status -sb para comprobarlo. Sin push.
 
 
 - F00 · d0991ce · Preparar entorno y control documental. Cierre técnico del incremento. CI alojada y evaluación humana pendientes.
@@ -15,10 +15,11 @@ Base de F11A en 9f02bf9. HEAD previsto en el commit que incorpora [este informe]
 - F09 · 62b339c · Cerrar préstamos y derivar daños de forma atómica. Cierre técnico del incremento. CI alojada y evaluación humana pendientes.
 - F10A · 626d697 · Gestionar incidencias, intervenciones, bajas y reactivación. Cierre técnico del incremento. CI alojada y evaluación humana pendientes.
 - F10B · 9f02bf9 · Consultar estados físicos, préstamos vencidos y movimientos por periodo. Cierre técnico del incremento. CI alojada y evaluación humana pendientes.
-- F11A · Programar copias consistentes y ensayar recuperación. Cierre técnico del incremento. CI alojada y evaluación humana pendientes.
+- F11A · a519882 · Programar copias consistentes y ensayar recuperación. Cierre técnico del incremento. CI alojada y evaluación humana pendientes.
+- F11B · Validar interfaz, carga visible y controles de seguridad. Cierre técnico del incremento. CI alojada y evaluación humana pendientes.
 
 ## En curso / siguiente acción
 
-F11B · recorrer navegador, medir carga y accesibilidad, documentar operación.
+F12 · reconciliar rúbrica, preparar PDF y ZIP y verificar instalación extraída.
 
 Pendientes externos. Fuentes originales, horario y observación mensual RNF-03, participantes RNF-04, seguimiento continuo de copias, CI alojada y revisión, portada privada y entrega del equipo.
