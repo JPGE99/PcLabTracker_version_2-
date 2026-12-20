@@ -2,13 +2,8 @@ import express from 'express'
 import {open} from './db.js'
 import {fileURLToPath} from 'node:url'
 
-export class Problem extends Error{
- constructor(status,message){super(message);this.status=status}
-}
-export function requireThat(ok,status=400,message='Revisa los datos ingresados.'){
- if(!ok) throw new Problem(status,message)
-}
-
+import {Problem} from './core.js'
+import {access} from './access.js'
 export function create({dir,origin}){
  const db=open(dir)
  const app=express()
@@ -22,6 +17,7 @@ export function create({dir,origin}){
  api.use((req,res,next)=>{res.set('Cache-Control','no-store');next()})
  api.get('/health',(req,res)=>res.json({ok:db.prepare('SELECT 1 AS ready').get().ready===1}))
  api.use(express.json({limit:'16kb'}))
+ const sessions=access(api,db,dir,origin)
  api.use((req,res)=>res.status(404).json({error:'Ruta inexistente.'}))
  app.use(express.static(fileURLToPath(new URL('../dist/plt/browser/',import.meta.url))))
  app.use((err,req,res,next)=>{
@@ -31,5 +27,5 @@ export function create({dir,origin}){
  if(err.status>=400&&err.status<500)return res.status(err.status).json({error:'Solicitud inválida.'})
  res.status(500).json({error:'No se pudo completar la operación.'})
  })
- return {app,db,close(){db.close()}}
+ return {app,db,sessions,close(){sessions.close();db.close()}}
 }
