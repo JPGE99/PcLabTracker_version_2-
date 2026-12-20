@@ -37,6 +37,17 @@ const empty=()=>({code:'',type:'',brand:'',model:'',serial:'',location:''})
  <label>Devolución prevista<input required type="date" [min]="data.today" [max]="data.last" name="expected" [(ngModel)]="expected[item.id]"></label>
  <button [disabled]="api.busy()">Solicitar</button>
  </form>}
+ @if(staff&&item.state!=='prestado'&&(admin||item.available)){
+ <details><summary>Gestionar estado</summary>
+ <form ngNativeValidate (ngSubmit)="update(item.id)">
+ @if(item.occupation){<p>Esta acción cancela la solicitud abierta.</p>}
+ <label>Acción<select required name="action" [(ngModel)]="actions[item.id]">
+ @if(item.state==='disponible'){<option value="service">Enviar a mantenimiento</option>}
+ @if(admin&&item.state!=='baja'){<option value="retire">Dar de baja</option>}
+ @if(admin&&item.state==='baja'){<option value="activate">Reactivar</option>}
+ </select></label>
+ <label>Descripción o motivo<input required maxlength="500" name="note" [(ngModel)]="notes[item.id]"></label>
+ <button>Confirmar cambio</button></form></details>}
  </article>
  }@empty{<p>Sin equipos para estos filtros.</p>}
 </div>
@@ -56,6 +67,11 @@ export class Catalog{
  await this.api.request('requests',{equipment,reason:this.reason[equipment],expected:this.expected[equipment]})
  delete this.reason[equipment];delete this.expected[equipment];this.load()
  },'Solicitud enviada. Consulta su estado en Solicitudes.')}
+ actions:Record<string,string>={};notes:Record<string,string>={}
+ update(id:string){this.api.run(async()=>{
+ await this.api.request('equipment/'+id+'/'+this.actions[id],{note:this.notes[id]})
+ delete this.actions[id];delete this.notes[id];this.load()
+ },'Estado actualizado.')}
  constructor(){this.load(1)}
  private sequence=0
  load(page=this.page){
