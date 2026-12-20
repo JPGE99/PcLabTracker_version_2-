@@ -2,15 +2,17 @@ import {Catalog} from './catalog'
 import {Petitions} from './petitions'
 import {Checkout} from './checkout'
 import {Workshop} from './workshop'
+import {Reports} from './reports'
 import {Component,signal,inject} from '@angular/core'
 import {FormsModule} from '@angular/forms'
 import {bootstrapApplication} from '@angular/platform-browser'
 import {Api, User} from './api'
 
-@Component({selector:'plt-root',imports:[Workshop,Checkout,Petitions,Catalog,FormsModule],template:`
+@Component({selector:'plt-root',imports:[Reports,Workshop,Checkout,Petitions,Catalog,FormsModule],template:`
 <header><div class="brand"><span class="mark" aria-hidden="true">▣</span> PcLabTracker</div>
 @if(api.user();as me){
 <nav>
+@if(me.role==='admin'){<button [attr.aria-current]="page()==='Reportes'?'page':null" (click)="go('Reportes')">Reportes</button>}
 @if(me.role!=='solicitante'){<button [attr.aria-current]="page()==='Taller'?'page':null" (click)="go('Taller')">Taller</button>}
 @if(me.role!=='tecnico'){<button [attr.aria-current]="page()==='Préstamos'?'page':null" (click)="go('Préstamos')">Préstamos</button>}
 @if(me.role!=='tecnico'){<button [attr.aria-current]="page()==='Solicitudes'?'page':null" (click)="go('Solicitudes')">Solicitudes</button>}
@@ -22,6 +24,7 @@ import {Api, User} from './api'
 <div class="notice" aria-live="polite">@if(api.busy()){Procesando…} @else { {{api.message()}} }</div>
 @if(api.user();as me){
 <main>
+@if(page()==='Reportes'){<plt-reports/>}
 @if(page()==='Taller'){<plt-workshop/>}
 @if(page()==='Préstamos'){<plt-checkout/>}
 @if(page()==='Solicitudes'){<plt-petitions/>}
