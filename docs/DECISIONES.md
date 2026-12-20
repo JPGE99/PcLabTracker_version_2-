@@ -7,3 +7,7 @@ Se conserva el stack de la línea base frente a reabrir MySQL. El laboratorio ne
 ## ADR-02 · F01 · Contratos de negocio
 
 En ausencia de política institucional, alta disponible, identificador normalizado sin distinguir mayúsculas y referencia solicitada desde hoy hasta hoy +6. Frente a adoptar el vencimiento solicitado directamente, el encargado elige duración real de 1 a 7 días desde entrega. Calendario America/Mazatlan, fechas civiles y eventos con offset. Soporte abre incidencia solo sin solicitudes, para preservar la competencia de administración. Las bajas cierran incidencias con causa. Catálogo público al perfil solicitante con clave técnica opaca, nunca inventario, serie ni filtro por esos datos. Validación prevista en la matriz.
+
+## ADR-03 · F02 · Arquitectura y controles
+
+En vez de mantener banderas de préstamo y reserva en tres sitios, una vista calcula la proyección desde filas vigentes. WAL y BEGIN IMMEDIATE acotan carreras, a cambio de serializar escritores. Ver [transacciones SQLite](https://www.sqlite.org/lang_transaction.html) y [API Node](https://nodejs.org/api/sqlite.html). Frente a JWT se eligen sesiones revocables según [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html). bcryptjs asíncrono evita binarios externos, exige limitar bytes. Usar CLI Angular con compilación AOT, Express 5, un lockfile y node:test. Versiones de F00 verificadas en npm, sin CLI global. Playwright Core usará navegador local para recorridos y accesibilidad.
