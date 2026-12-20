@@ -1,6 +1,7 @@
 """Comprueba estructura del ZIP y paginación del informe de revisión."""
 from pathlib import Path, PurePosixPath
 from zipfile import ZipFile
+import posixpath
 import hashlib
 import json
 import re
@@ -29,6 +30,14 @@ with ZipFile(archive) as z:
         row=data[channel]
         assert len(row['samples'])==100 and sorted(row['samples'])[94]==row['p95']
         assert row['within']==sum(v<=3000 for v in row['samples'])
+    documents = [p for p in paths if p.endswith('.md')]
+    for name in documents:
+        for target in re.findall(r'\]\(([^)]+)\)',z.read(name).decode('utf8')):
+            if target.startswith(('https://','http://','#')):
+                continue
+            path = posixpath.normpath(posixpath.join(posixpath.dirname(name),target.split('#')[0]))
+            assert path in paths or any(p.startswith(path+'/') for p in paths), (name,target)
+    print("Markdown",len(documents),"documentos con enlaces locales comprobados")
     print("ZIP",len(paths),"archivos")
 pdf=PdfReader(report)
 assert len(pdf.pages)==26

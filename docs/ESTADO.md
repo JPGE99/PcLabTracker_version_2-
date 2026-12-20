@@ -1,6 +1,6 @@
 # Continuidad · main local
 
-Base de F12 en 9665dcb. HEAD previsto en el commit que incorpora [este informe](fases/F12.md). Consultar git log --oneline y git status -sb para comprobarlo. Sin push.
+Implementación y documento en 618f056. El commit posterior F12.1 verifica la distribución y corrige un enlace documental. Consultar git log -1 y git status -sb. Trabajo local sin publicación.
 
 
 - F00 · d0991ce · Preparar entorno y control documental.
@@ -17,10 +17,12 @@ Base de F12 en 9665dcb. HEAD previsto en el commit que incorpora [este informe](
 - F10B · 9f02bf9 · Consultar estados físicos, préstamos vencidos y movimientos por periodo.
 - F11A · a519882 · Programar copias consistentes y ensayar recuperación.
 - F11B · 9665dcb · Validar interfaz, carga visible y controles de seguridad.
-- F12 · Consolidar informe académico y verificar entrega reproducible. Cierre técnico local del prototipo. Cobertura documental revisada según línea base. Validación institucional, revisión académica y entrega humana pendientes.
+- F12 · 618f056 · Consolidar informe académico y verificar entrega reproducible. Cierre técnico local del prototipo. Cobertura documental revisada según línea base. Validación institucional, revisión académica y entrega humana pendientes.
 
-## En curso / siguiente acción
+- F12.1 · [Control de entrega](fases/F12.1.md). Instalación limpia sin conexión con caché completa y verificación documental.
 
-Revisión privada del equipo. Ver [lista y reproducción](ENTREGA.md), cotejar originales y bibliografía, completar portada y nombre de equipo. Validar supuestos, programar P03 y P04 y observar RNF-05 en servicio. CI alojada requiere publicación autorizada. No hay push, merge, despliegue ni envío. Para continuar, comprobar primero git status -sb y confirmar por git log -1 el commit F12. Artefactos locales excluidos de Git en output/pdf/ProyectoIntegrador_NombreEquipo.pdf y output/Prototipo_NombreEquipo.zip. Si faltan, regenerarlos desde el clon.
+## Siguiente acción externa
+
+Revisión privada del equipo. Ver [lista y reproducción](ENTREGA.md), cotejar originales y bibliografía, completar portada y nombre de equipo. Validar supuestos, programar P03 y P04 y observar RNF-05 en servicio. CI alojada requiere publicación autorizada. No hay push, merge, despliegue ni envío. Para continuar, comprobar primero git status -sb y confirmar por git log -1 el commit de cierre F12.1. Artefactos locales excluidos de Git en output/pdf/ProyectoIntegrador_NombreEquipo.pdf y output/Prototipo_NombreEquipo.zip. Si faltan, regenerarlos desde el clon.
 
 Pendientes externos. Fuentes originales, horario y observación mensual RNF-03, participantes RNF-04, seguimiento continuo de copias, CI alojada y revisión, portada privada y entrega del equipo.
