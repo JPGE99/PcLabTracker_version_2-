@@ -1,3 +1,4 @@
+import {inventory} from './inventory.js'
 import express from 'express'
 import {open} from './db.js'
 import {fileURLToPath} from 'node:url'
@@ -18,6 +19,7 @@ export function create({dir,origin}){
  api.get('/health',(req,res)=>res.json({ok:db.prepare('SELECT 1 AS ready').get().ready===1}))
  api.use(express.json({limit:'16kb'}))
  const sessions=access(api,db,dir,origin)
+ inventory(api,db)
  api.use((req,res)=>res.status(404).json({error:'Ruta inexistente.'}))
  app.use(express.static(fileURLToPath(new URL('../dist/plt/browser/',import.meta.url))))
  app.use((err,req,res,next)=>{

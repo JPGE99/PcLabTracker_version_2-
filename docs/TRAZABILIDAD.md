@@ -4,9 +4,9 @@ Fuente [plan §3](PLAN_MAESTRO.md). Casos y evidencias por código en [informes]
 
 | ID | Criterio y alcance | Origen y prioridad / control | Caso | Implementación | Verificación | Evidencia |
 |---|---|---|---|---|---|---|
-| RF-01 | El administrador registra equipos con identificador único de inventario, tipo, marca, modelo, número de serie, ubicación y estado. | Alta  ·  HU-01  ·  F05 | I01 | pendiente | no evaluado | — |
-| RF-02 | El administrador actualiza los datos del equipo sin cambiar su identificador único, conservando la fecha de última modificación. | Alta  ·  HU-09  ·  F05 | I02 | pendiente | no evaluado | — |
-| RF-03 | Los tres perfiles consultan y filtran por identificador, tipo, ubicación y disponibilidad según sus permisos; el catálogo del solicitante ofrece estimación cuando no haya disponibilidad, conforme al refinamiento previo. | Alta  ·  HU-02, HU-12  ·  F05/F08/F09 | I03 L08 D09 | pendiente | no evaluado | — |
+| RF-01 | El administrador registra equipos con identificador único de inventario, tipo, marca, modelo, número de serie, ubicación y estado. | Alta  ·  HU-01  ·  F05 | I01 | implementado | verificado técnicamente | F05 · inventory.test.js |
+| RF-02 | El administrador actualiza los datos del equipo sin cambiar su identificador único, conservando la fecha de última modificación. | Alta  ·  HU-09  ·  F05 | I02 | implementado | verificado técnicamente | F05 · inventory.test.js |
+| RF-03 | Los tres perfiles consultan y filtran por identificador, tipo, ubicación y disponibilidad según sus permisos; el catálogo del solicitante ofrece estimación cuando no haya disponibilidad, conforme al refinamiento previo. | Alta  ·  HU-02, HU-12  ·  F05/F08/F09 | I03 L08 D09 | parcial | parcial | F05 · I03 |
 | RF-04 | El administrador registra usuarios y asigna perfil de administrador, técnico o solicitante. | Alta  ·  HU-03  ·  F04 | A04 | implementado | verificado técnicamente | F04 · auth.test.js |
 | RF-05 | El solicitante registrado envía una solicitud con equipo, motivo académico y fecha prevista de devolución. | Alta  ·  HU-04  ·  F06 | S05 | pendiente | no evaluado | — |
 | RF-06 | El administrador aprueba o rechaza solicitudes y registra decisión, fecha y responsable. | Alta  ·  HU-05  ·  F07 | S06 | pendiente | no evaluado | — |

@@ -1,12 +1,14 @@
+import {Catalog} from './catalog'
 import {Component,signal,inject} from '@angular/core'
 import {FormsModule} from '@angular/forms'
 import {bootstrapApplication} from '@angular/platform-browser'
 import {Api, User} from './api'
 
-@Component({selector:'plt-root',imports:[FormsModule],template:`
+@Component({selector:'plt-root',imports:[Catalog,FormsModule],template:`
 <header><div class="brand"><span class="mark" aria-hidden="true">▣</span> PcLabTracker</div>
 @if(api.user();as me){
 <nav>
+@if(true){<button [attr.aria-current]="page()==='Inventario'?'page':null" (click)="go('Inventario')">Inventario</button>}
 @if(me.role==='admin'){<button [attr.aria-current]="page()==='Cuentas'?'page':null" (click)="go('Cuentas')">Cuentas</button>}
 </nav>
 <div class="row"><span>{{me.username}} · {{me.role}}</span><button class="ghost" (click)="logout()">Salir</button></div>
@@ -14,7 +16,8 @@ import {Api, User} from './api'
 <div class="notice" aria-live="polite">@if(api.busy()){Procesando…} @else { {{api.message()}} }</div>
 @if(api.user();as me){
 <main>
-@if(page()==='Inicio'){<h1>Sesión iniciada</h1>}
+@if(page()==='Inventario'){<plt-catalog/>}
+
 @if(page()==='Cuentas'){
 <h1>Cuentas</h1>
 <div class="columns"><form ngNativeValidate (ngSubmit)="create()" class="panel">
@@ -39,20 +42,20 @@ class App{
  page=signal('')
  users=signal<User[]>([])
  username='';password='';role='solicitante'
- constructor(){this.api.run(async()=>{this.api.user.set(await this.api.request('session'));this.go(this.api.user()?.role==='admin'?'Cuentas':'Inicio')},'',true)}
+ constructor(){this.api.run(async()=>{this.api.user.set(await this.api.request('session'));this.go('Inventario')},'',true)}
  go(p:string){this.page.set(p);this.password='';this.username='';this.api.message.set('');if(p==='Cuentas')this.api.run(async()=>this.users.set(await this.api.request('users')))}
  login(){this.api.run(async()=>{
  const credentials={username:this.username,password:this.password}
  this.password=''
  this.api.user.set(await this.api.request('login',credentials))
- this.go(this.api.user()?.role==='admin'?'Cuentas':'Inicio')
+ this.go('Inventario')
  })}
  logout(){this.api.run(async()=>{await this.api.request('logout',{});this.api.user.set(null);this.users.set([]);this.page.set('');this.password='';this.username=''})}
  create(){this.api.run(async()=>{
  const input={username:this.username,password:this.password,role:this.role}
  this.password=''
  await this.api.request('users',input)
- this.go(this.api.user()?.role==='admin'?'Cuentas':'Inicio')
+ this.go('Inventario')
  },'Cuenta creada.')}
 }
 bootstrapApplication(App)
