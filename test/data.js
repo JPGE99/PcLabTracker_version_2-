@@ -6,3 +6,4 @@ export async function reserve(a,s,equipment){
  await a('requests/'+id+'/approve',{})
  return id
 }
+export const lend=async(a,s,equipment,days=7)=> (await a('requests/'+await reserve(a,s,equipment)+'/deliver',{days},201)).id

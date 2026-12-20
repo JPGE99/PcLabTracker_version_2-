@@ -22,6 +22,8 @@ const empty=()=>({code:'',type:'',brand:'',model:'',serial:'',location:''})
 @if(result();as data){
 <div class="between"><p aria-live="polite">{{data.total}} equipos · Página {{page}}</p>
 <div class="row">@if(page>1){<button class="secondary" (click)="load(page-1)">Anterior</button>}@if(page*24<data.total){<button class="secondary" (click)="load(page+1)">Siguiente</button>}</div></div>
+@if(!staff&&!data.available){
+<p class="panel">{{data.estimate?'Próxima devolución estimada en estos resultados (sin garantía) · '+data.estimate:'Sin estimación de devolución para estos filtros.'}}</p>}
 <div class="grid">
  @for(item of data.items;track item.id){
  <article class="panel">

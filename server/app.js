@@ -1,5 +1,6 @@
 import {inventory} from './inventory.js'
 import {requests} from './requests.js'
+import {loans} from './loans.js'
 import express from 'express'
 import {open} from './db.js'
 import {fileURLToPath} from 'node:url'
@@ -22,6 +23,7 @@ export function create({dir,origin}){
  const sessions=access(api,db,dir,origin)
  inventory(api,db)
  requests(api,db)
+ loans(api,db)
  api.use((req,res)=>res.status(404).json({error:'Ruta inexistente.'}))
  app.use(express.static(fileURLToPath(new URL('../dist/plt/browser/',import.meta.url))))
  app.use((err,req,res,next)=>{
