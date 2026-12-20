@@ -22,3 +22,7 @@ Ejecutar el alta inicial solo en una instalación vacía desde terminal interact
 Con cuentas de prueba creadas por administración, registrar una portátil ficticia, entrar como solicitante para pedirla y volver como administrador a Solicitudes para aprobar y entregar. En Préstamos ampliar y recibir con daño. En Taller resolver como técnico y contrastar Reportes como administrador. La primera fecha es orientativa. El día real de entrega ya cuenta en el plazo.
 
 Para repetir automáticamente con bases temporales ejecutar `npm run check` y después `npm run ui` y `npm run load` con Chrome instalado (o CHANNEL=msedge). Los dos últimos regeneran capturas y JSON en docs/evidencias usando datos sintéticos. El segundo abre 20 contextos sin interfaz. No requieren un servidor activo ni una cuenta real. [Calidad](docs/CALIDAD.md) · [Copias y operación](docs/OPERACION.md) · [Repositorio de referencia de esta versión](https://github.com/JPGE99/PcLabTracker_version_2-). Los commits locales requieren autorización de publicación para aparecer en GitHub.
+
+Usa una consola interactiva privada para la provisión. Si Windows muestra un aviso de que no se pudo restaurar la entrada tras confirmar el alta, cierra esa consola y continúa en otra. No repitas el alta si ya se confirmó. Los comandos de copia y recuperación se detallan en [operación](docs/OPERACION.md).
+
+Para reproducir los artefactos de entrega consultar [ENTREGA.md](docs/ENTREGA.md).

@@ -40,6 +40,15 @@ try {
   );
   process.exitCode = 1;
 } finally {
-  terminal.close();
   db.close();
+  // Some Windows consoles deny restoring cooked mode after successful input.
+  // The transaction has already finished. Preserve its result and warn locally.
+  terminal.once("error", () => {
+    console.error(
+      "No se pudo restaurar la entrada. Cierra esta consola antes de continuar.",
+    );
+    process.exit(process.exitCode ?? 0);
+  });
+  terminal.close();
+
 }

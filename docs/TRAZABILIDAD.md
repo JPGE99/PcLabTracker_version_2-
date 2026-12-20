@@ -22,3 +22,7 @@ Fuente [plan §3](PLAN_MAESTRO.md). Casos y evidencias por código en [informes]
 | RNF-03 | Disponibilidad mensual ≥99% en horario institucional, excluyendo mantenimiento programado comunicado. | Protocolo de observación con ventana y registro de indisponibilidad; no acreditar sin periodo y horario definidos. | P03 | parcial | no evaluado | CALIDAD · P03 P04 |
 | RNF-04 | ≥80% de participantes representativos consultan disponibilidad y solicitan sin ayuda en ≤5 min tras instrucción breve. | Protocolo de usabilidad con usuarios reales, datos anónimos, tiempos y resultados; no sustituir por bots ni inventar participantes. | P04 | parcial | no evaluado | CALIDAD · P03 P04 |
 | RNF-05 | Copia automática al menos cada 24 h; procedimiento de restauración del servicio en ≤4 h ante falla recuperable. | Programación verificable, respaldo consistente y restauración aislada con tiempo e integridad medidos; distinguir prueba de ejecución de observación de periodicidad real. | B05 | implementado | parcial | F11A · B05 |
+
+## Controles de entrega
+
+UI11 verificó navegación y ciclo de los tres perfiles en Chrome. F12 confirmó el empaquetado e instalación limpia mediante Z12 y la consola de provisión mediante C12. Ver [resultados](fases/F12.md), [protocolos](CALIDAD.md) y [revisión de rúbrica](ENTREGA.md). Las observaciones pendientes de campo no se sustituyen con automatización.

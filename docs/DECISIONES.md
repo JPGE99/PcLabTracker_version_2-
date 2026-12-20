@@ -15,3 +15,7 @@ En vez de mantener banderas de préstamo y reserva en tres sitios, una vista cal
 ## ADR-04 · F11 · Recuperación
 
 Temporizador integrado cada 12 h además del arranque frente a tarea externa obligatoria. Simplifica el prototipo pero requiere proceso activo, espacio vigilado y copias protegidas independientes. Verificar antes de publicar la copia, conservar archivos existentes y restaurar solo a carpeta nueva. No transferir sesiones. Revalidar horario real y RTO con volumen institucional.
+
+## ADR-05 · F12 · Portabilidad y privacidad
+
+Empaquetar con git archive para incluir únicamente archivos versionados. PDF separado con fuente Python, Arial del entorno y datos privados opcionales bajo output excluido. Frente a versionar una portada nominal, conservar marcadores hasta tener datos confirmados. La consola de aprovisionamiento mantiene entrada oculta. Si Windows aislado deniega restaurar el modo de consola después de completar la operación, se avisa y se termina con el código resultante sin repetir la escritura. Ensayo C12 y controles de ZIP y PDF en el informe de cierre.

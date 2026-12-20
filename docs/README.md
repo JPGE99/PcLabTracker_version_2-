@@ -8,3 +8,4 @@ Leer [mandato](../AGENTS.md), [plan](PLAN_MAESTRO.md), [estado](ESTADO.md), [mat
 - [Arquitectura, diagramas y contratos](DISENO.md)
 - [Protocolos y resultados](CALIDAD.md) y [capturas y muestras](evidencias/)
 - [Instalación](../README.md) y [operación, responsabilidad y mantenimiento](OPERACION.md)
+- [Entrega, rúbrica y reproducción](ENTREGA.md)
