@@ -1,5 +1,6 @@
+import {beginService} from './service.js'
 import {atomic} from './db.js'
-import {admin,body,circulation,found,requireThat,validState} from './core.js'
+import {admin,body,circulation,found,string,requireThat,validState} from './core.js'
 import {event,plus,stamp,today} from './time.js'
 import {change} from './requests.js'
 
@@ -48,5 +49,17 @@ export function loans(api,db){
  return limit
  })
  res.json({due})
+ })
+ api.post('/loans/:id/return',admin,(req,res)=>{
+ const data=body(req,'condition','damaged')
+ const note=string(data.condition,500)
+ requireThat(typeof data.damaged==='boolean')
+ atomic(db,()=>{
+ const l=active(db,req.params.id)
+ db.prepare('UPDATE loans SET returned=?,condition=? WHERE id=?').run(stamp(),note,l.id)
+ event(db,req,l.equipment,'Devolución',l.id,note)
+ if(data.damaged)beginService(db,req,l.equipment,note)
+ })
+ res.json({ok:true})
  })
 }

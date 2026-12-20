@@ -13,6 +13,10 @@ interface Loan{id:number;request:number;delivered:string;deadline:string;due:str
 @if(l.returned){<p>Recibido {{l.returned.slice(0,10)}} {{l.condition}}</p>}
 @if(admin&&!l.returned){
 @if(!l.extra){<form ngNativeValidate (ngSubmit)="extend(l.id)"><label>Días adicionales<input name="days" type="number" min="1" max="7" required [(ngModel)]="days[l.id]"></label><button class="secondary">Ampliar</button></form>}
+<form ngNativeValidate (ngSubmit)="receive(l.id)">
+<label>Condición física<input required name="condition" maxlength="500" [(ngModel)]="condition[l.id]"></label>
+<label>Destino<select required name="damaged" [(ngModel)]="destination[l.id]"><option value="available">Disponible</option><option value="service">Mantenimiento por daño</option></select></label>
+<button>Registrar devolución</button></form>
 }
 </article>
 }@empty{<p>Sin préstamos registrados.</p>}
@@ -22,6 +26,11 @@ export class Checkout{
  admin=this.api.user()?.role==='admin'
  rows=signal<Loan[]>([])
  days:Record<number,number>={}
+ condition:Record<number,string>={};destination:Record<number,string>={}
+ receive(id:number){this.api.run(async()=>{
+ await this.api.request('loans/'+id+'/return',{condition:this.condition[id],damaged:this.destination[id]==='service'})
+ this.refresh()
+ },'Devolución registrada.')}
  constructor(){this.refresh()}
  refresh(){this.api.run(async()=>this.rows.set(await this.api.request('loans')))}
  extend(id:number){this.api.run(async()=>{
