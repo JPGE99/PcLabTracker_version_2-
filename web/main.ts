@@ -1,13 +1,15 @@
 import {Catalog} from './catalog'
+import {Petitions} from './petitions'
 import {Component,signal,inject} from '@angular/core'
 import {FormsModule} from '@angular/forms'
 import {bootstrapApplication} from '@angular/platform-browser'
 import {Api, User} from './api'
 
-@Component({selector:'plt-root',imports:[Catalog,FormsModule],template:`
+@Component({selector:'plt-root',imports:[Petitions,Catalog,FormsModule],template:`
 <header><div class="brand"><span class="mark" aria-hidden="true">▣</span> PcLabTracker</div>
 @if(api.user();as me){
 <nav>
+@if(me.role!=='tecnico'){<button [attr.aria-current]="page()==='Solicitudes'?'page':null" (click)="go('Solicitudes')">Solicitudes</button>}
 @if(true){<button [attr.aria-current]="page()==='Inventario'?'page':null" (click)="go('Inventario')">Inventario</button>}
 @if(me.role==='admin'){<button [attr.aria-current]="page()==='Cuentas'?'page':null" (click)="go('Cuentas')">Cuentas</button>}
 </nav>
@@ -16,6 +18,7 @@ import {Api, User} from './api'
 <div class="notice" aria-live="polite">@if(api.busy()){Procesando…} @else { {{api.message()}} }</div>
 @if(api.user();as me){
 <main>
+@if(page()==='Solicitudes'){<plt-petitions/>}
 @if(page()==='Inventario'){<plt-catalog/>}
 
 @if(page()==='Cuentas'){

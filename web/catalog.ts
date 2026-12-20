@@ -29,6 +29,12 @@ const empty=()=>({code:'',type:'',brand:'',model:'',serial:'',location:''})
  <h2>{{item.brand}} {{item.model}}</h2><p>{{item.location}}</p>
  @if(staff){<p>{{item.code}} · Serie {{item.serial}}<br>Actualizado {{item.updated}}</p>}
  @if(admin){<button class="secondary" (click)="edit(item)">Editar</button>}
+ @if(!staff&&item.available){
+ <form ngNativeValidate (ngSubmit)="submit(item.id)">
+ <label>Motivo académico<input required maxlength="500" name="reason" [(ngModel)]="reason[item.id]"></label>
+ <label>Devolución prevista<input required type="date" [min]="data.today" [max]="data.last" name="expected" [(ngModel)]="expected[item.id]"></label>
+ <button [disabled]="api.busy()">Solicitar</button>
+ </form>}
  </article>
  }@empty{<p>Sin equipos para estos filtros.</p>}
 </div>
@@ -43,6 +49,11 @@ export class Catalog{
  editing=signal(false)
  id='';draft=empty();page=1
  filters={type:'',location:'',available:'',code:''}
+ reason:Record<string,string>={};expected:Record<string,string>={}
+ submit(equipment:string){this.api.run(async()=>{
+ await this.api.request('requests',{equipment,reason:this.reason[equipment],expected:this.expected[equipment]})
+ delete this.reason[equipment];delete this.expected[equipment];this.load()
+ },'Solicitud enviada. Consulta su estado en Solicitudes.')}
  constructor(){this.load(1)}
  private sequence=0
  load(page=this.page){
