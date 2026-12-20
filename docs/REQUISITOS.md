@@ -10,7 +10,7 @@ Cada fila es un caso de uso con el actor autenticado indicado. Los fallos conser
 |---|---|---|
 | HU-01 | Como administrador quiero registrar equipos para controlar existencias. | Alta con todos los campos y estado disponible. Repetir código normalizado produce conflicto. |
 | HU-02 | Como usuario quiero filtrar para localizar equipos. | Combinar tipo, ubicación y disponibilidad. Solo personal puede filtrar por inventario y ver series y bajas. |
-| HU-03 | Como administrador quiero asignar perfiles para delimitar acceso. | Crear cuenta con rol válido y comprobar login. Rechazar duplicado y alta por terceros. |
+| HU-03 | Como administrador quiero asignar perfiles para delimitar acceso. | Crear cuenta con rol válido y comprobar login. Rechazar duplicado y alta por terceros. M01 añade separación por perfil y bajas reversibles. |
 | HU-04 | Como solicitante quiero pedir un equipo para una actividad académica. | Elegir disponible, motivo y fecha válida. Ver solo lo propio y cancelar pendiente. Dos peticiones simultáneas producen un éxito. |
 | HU-05 | Como administrador quiero decidir solicitudes para ordenar el uso. | Pendiente pasa a aprobada o rechazada con responsable y fecha. Aprobada reserva hasta entrega o cancelación administrativa. |
 | HU-06 | Como administrador quiero documentar la entrega para identificar al responsable. | Aprobada y equipo operativo generan un folio único ligado al solicitante. Una repetición falla. |
@@ -41,3 +41,7 @@ Scrum organiza inspección y adaptación por entregas comprobables. Product Owne
 | 2 | 19–20 | F12 A-09 (2 tras A-08) |
 
 Referencia de 32 días de actividad. RF-02 se incorpora en A-04 y RF-10 en A-07. En ejecución secuencial la solicitud se completa al iniciar el segundo periodo. Riesgos R-01…06 de [§5.2](PLAN_MAESTRO.md). Product Owner debe validar supuestos y fuentes (R-01/06), Developers controlar concurrencia y recuperación (R-02/04), Scrum Master dar seguimiento a continuidad y herramientas (R-03/05). R-05 ahora medio/alto por DNS restringido y CI externa, R-06 alto/alto por falta de originales. Se mantienen los otros niveles.
+
+## Extensión M01 de RF-04
+
+El administrador consulta por separado Personal (administración y soporte) y Solicitantes. Puede cancelar la confirmación o dar de baja y reactivar cualquier cuenta distinta de la propia. Las cuentas de baja permanecen en su lista con una etiqueta y sin acceso. Cualquier sesión anterior deja de autorizar operaciones, incluso tras la reactivación. Se conserva el historial y se pueden recibir equipos ya prestados. Durante la baja se rechazan nuevas autorizaciones y entregas para ese solicitante. Las solicitudes previas se pueden cancelar desde Solicitudes para liberar el equipo.

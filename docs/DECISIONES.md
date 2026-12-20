@@ -19,3 +19,9 @@ Temporizador integrado cada 12 h además del arranque frente a tarea externa obl
 ## ADR-05 · F12 · Portabilidad y privacidad
 
 Empaquetar con git archive para incluir únicamente archivos versionados. PDF separado con fuente Python, Arial del entorno y datos privados opcionales bajo output excluido. Frente a versionar una portada nominal, conservar marcadores hasta tener datos confirmados. La consola de aprovisionamiento mantiene entrada oculta. Si Windows aislado deniega restaurar el modo de consola después de completar la operación, se avisa y se termina con el código resultante sin repetir la escritura. Ensayo C12 y controles de ZIP y PDF en el informe de cierre.
+
+## ADR-06 · M01 · Baja reversible de cuentas
+
+La solicitud de gestión de Cuentas amplía RF-04. La baja lógica preserva las referencias de usuarios, folios y decisiones. Se mantiene único el nombre y se permite reactivar con el perfil anterior. Solo administración puede cambiar otra cuenta. Prohibir la baja propia y revalidar al actor dentro de la transacción conserva al menos un administrador activo. El cambio y su registro de auditoría comparten transacción.
+
+Cada transición incrementa la versión de acceso. La sesión conserva la versión al entrar, comprobada en cada petición frente al usuario activo. Así se invalidan todas las sesiones anteriores aunque se reactive la cuenta. Las operaciones previas permanecen registradas. Las solicitudes abiertas se mantienen hasta decisión explícita, sin aprobar ni entregar a cuentas inactivas. Se permiten cancelación y devolución administrativa. Este criterio evita cancelar o cerrar operaciones por el solo cambio de acceso. Ver casos A05–A07 y UI11.

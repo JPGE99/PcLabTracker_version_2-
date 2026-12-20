@@ -10,7 +10,7 @@ import {
   validState,
 } from "./core.js";
 import { event, plus, stamp, today } from "./time.js";
-import { change } from "./requests.js";
+import { change, requireActiveRequester } from "./requests.js";
 
 function duration(req) {
   const { days } = body(req, "days");
@@ -33,6 +33,7 @@ export function deliver(db, req) {
         db.prepare("SELECT state FROM catalog WHERE id=?").get(r.equipment)
           .state === "disponible",
     );
+    requireActiveRequester(db, r.user);
     const at = stamp(),
       due = plus(at.slice(0, 10), days - 1);
     change(db, req, r, "entregada");

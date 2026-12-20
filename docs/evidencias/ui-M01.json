@@ -1,0 +1,51 @@
+{
+  "browser": "159.0.8154.108",
+  "errors": [],
+  "checks": [
+    {
+      "name": "inicio",
+      "issues": [],
+      "overflow": false
+    },
+    {
+      "name": "cuentas",
+      "issues": [],
+      "overflow": false
+    },
+    {
+      "name": "cuentas-movil",
+      "issues": [],
+      "overflow": false
+    },
+    {
+      "name": "inventario",
+      "issues": [],
+      "overflow": false
+    },
+    {
+      "name": "movil",
+      "issues": [],
+      "overflow": false
+    },
+    {
+      "name": "reserva",
+      "issues": [],
+      "overflow": false
+    },
+    {
+      "name": "prestamo",
+      "issues": [],
+      "overflow": false
+    },
+    {
+      "name": "taller",
+      "issues": [],
+      "overflow": false
+    },
+    {
+      "name": "reportes",
+      "issues": [],
+      "overflow": false
+    }
+  ]
+}

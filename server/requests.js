@@ -10,8 +10,21 @@ import {
 } from "./core.js";
 import { civil, event, plus, stamp, today } from "./time.js";
 
+export function requireActiveRequester(db, id) {
+  requireThat(
+    db
+      .prepare(
+        "SELECT 1 FROM users WHERE id=? AND active=1 AND role='solicitante'",
+      )
+      .get(id),
+    409,
+    "Solicitante de baja. Puedes cancelar la solicitud o reactivar su cuenta.",
+  );
+}
+
 export function submit(db, req) {
   return atomic(db, () => {
+    requireActiveRequester(db, req.user.id);
     const data = body(req, "equipment", "reason", "expected");
     const equipment = string(data.equipment, 36),
       expected = civil(data.expected),
@@ -85,11 +98,13 @@ export function requests(api, db) {
           r.status === "pendiente" ||
             (action === "cancel" && admin && r.status === "aprobada"),
         );
-        if (action === "approve")
+        if (action === "approve") {
+          requireActiveRequester(db, r.user);
           validState(
             db.prepare("SELECT state FROM catalog WHERE id=?").get(r.equipment)
               .state === "disponible",
           );
+        }
         change(db, req, r, status);
       });
       res.json({ ok: true });

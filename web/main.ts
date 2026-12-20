@@ -1,3 +1,4 @@
+import { Accounts } from "./accounts";
 import { Catalog } from "./catalog";
 import { Petitions } from "./petitions";
 import { Checkout } from "./checkout";
@@ -6,11 +7,19 @@ import { Reports } from "./reports";
 import { Component, signal, inject } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { bootstrapApplication } from "@angular/platform-browser";
-import { Api, User } from "./api";
+import { Api } from "./api";
 
 @Component({
   selector: "plt-root",
-  imports: [Reports, Workshop, Checkout, Petitions, Catalog, FormsModule],
+  imports: [
+    Accounts,
+    Reports,
+    Workshop,
+    Checkout,
+    Petitions,
+    Catalog,
+    FormsModule,
+  ],
   template: `
     <header>
       <div class="brand">
@@ -96,46 +105,8 @@ import { Api, User } from "./api";
           <plt-catalog />
         }
 
-        @if (page() === "Cuentas") {
-          <h1>Cuentas</h1>
-          <div class="columns">
-            <form ngNativeValidate (ngSubmit)="create()" class="panel">
-              <h2>Registrar usuario</h2>
-              <label
-                >Usuario<input
-                  name="name"
-                  required
-                  pattern="[a-zA-Z0-9._\\-]{3,48}"
-                  [(ngModel)]="username"
-                  autocomplete="off"
-              /></label>
-              <label
-                >Contraseña inicial<input
-                  name="password"
-                  type="password"
-                  autocomplete="new-password"
-                  required
-                  minlength="12"
-                  [(ngModel)]="password"
-              /></label>
-              <label
-                >Perfil<select name="role" [(ngModel)]="role">
-                  <option value="solicitante">Solicitante</option>
-                  <option value="tecnico">Técnico</option>
-                  <option value="admin">Administrador</option>
-                </select></label
-              >
-              <button>Crear cuenta</button>
-            </form>
-            <section class="panel">
-              <h2>Personal y solicitantes</h2>
-              @for (u of users(); track u.username) {
-                <p class="between">
-                  {{ u.username }} <span class="tag">{{ u.role }}</span>
-                </p>
-              }
-            </section>
-          </div>
+        @if (page() === "Cuentas" && me.role === "admin") {
+          <plt-accounts />
         }
       </main>
     } @else {
@@ -174,10 +145,8 @@ import { Api, User } from "./api";
 class App {
   api = inject(Api);
   page = signal("");
-  users = signal<User[]>([]);
   username = "";
   password = "";
-  role = "solicitante";
   constructor() {
     this.api.run(
       async () => {
@@ -193,8 +162,6 @@ class App {
     this.password = "";
     this.username = "";
     this.api.message.set("");
-    if (p === "Cuentas")
-      this.api.run(async () => this.users.set(await this.api.request("users")));
   }
   login() {
     this.api.run(async () => {
@@ -208,23 +175,10 @@ class App {
     this.api.run(async () => {
       await this.api.request("logout", {});
       this.api.user.set(null);
-      this.users.set([]);
       this.page.set("");
       this.password = "";
       this.username = "";
     });
-  }
-  create() {
-    this.api.run(async () => {
-      const input = {
-        username: this.username,
-        password: this.password,
-        role: this.role,
-      };
-      this.password = "";
-      await this.api.request("users", input);
-      this.go("Cuentas");
-    }, "Cuenta creada.");
   }
 }
 bootstrapApplication(App);

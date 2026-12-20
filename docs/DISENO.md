@@ -55,10 +55,13 @@ erDiagram
  equipment ||--o{ maintenance : requiere
  users ||--o{ events : ejecuta
  equipment ||--o{ events : registra
+ users ||--o{ account_changes : afecta
+ users ||--o{ account_changes : administra
  users ||..o{ sessions : autentica
 ```
 
-- users. Clave numérica, nombre de acceso único, hash bcrypt, rol admin, tecnico o solicitante. sessions en fichero independiente con digest del identificador, usuario lógico, CSRF y tiempos en ms.
+- users. Clave numérica, nombre de acceso único, hash bcrypt, rol admin, tecnico o solicitante. active indica acceso habilitado y version permite revocación. sessions en fichero independiente con digest del identificador, usuario lógico, versión, CSRF y tiempos en ms.
+- account_changes. Clave numérica, cuenta afectada (target), administrador (actor), estado resultante (active) e instante (at). Ver [migración 003](../server/migrations/003.sql).
 - equipment. UUID opaco, inventario único, tipo, marca, modelo, serie, ubicación, estado base operativo o baja y modificación. El estado visible incorpora mantenimiento y préstamo derivados.
 - requests. Clave, equipo, usuario, motivo, fecha civil prevista, estado y alta. Actores y fechas de las decisiones en events.
 - loans. Folio entero, solicitud única y equipo concordante, entrega, límite inicial, días extra, retorno y condición. Límite vigente calculado. Sin retorno significa activo.
@@ -73,7 +76,8 @@ Prefijo /api/v1. GET sin cuerpo. POST y PUT JSON, origen exacto, cookie y cabece
 |---|---|
 | GET /health, /session | Salud pública o sesión propia con token |
 | POST /login, /logout | username y password devuelven sesión, salida la invalida |
-| GET y POST /users | Administración lista o crea con username, password y role |
+| GET y POST /users | Administración lista id, username, role y active booleano o crea con username, password y role |
+| POST /users/:id/deactivate y /users/:id/reactivate | Solo administración, cuerpo {}, devuelve ok. 404 si la cuenta no existe y 409 para operación propia o estado repetido. Una sesión revocada recibe 401 |
 | GET y POST /equipment, PUT /equipment/:id | Filtros type, location, code, available y page devuelven catálogo. Administración registra code, type, brand, model, serial, location o reemplaza datos editables |
 | GET y POST /requests | Lista autorizada o alta con equipment, reason, expected |
 | POST /requests/:id/:action | approve, reject, cancel o deliver con days |

@@ -57,7 +57,7 @@ await sandbox(async ({ browser, origin, password }) => {
     await field("Perfil").selectOption(role);
     await click("Crear cuenta");
     await wait("Cuenta creada.");
-    await p.locator("section p").filter({ hasText: username }).waitFor();
+    await p.locator("section li").filter({ hasText: username }).waitFor();
   }
   try {
     await p.goto(origin);
@@ -72,6 +72,33 @@ await sandbox(async ({ browser, origin, password }) => {
     await click("Cuentas");
     await account("alumna", "solicitante");
     await account("soporte", "tecnico");
+    const staff = p.getByRole("region", { name: "Personal" });
+    const students = p.getByRole("region", { name: "Solicitantes" });
+    assert.equal(await staff.getByRole("listitem").count(), 2);
+    assert.equal(await students.getByRole("listitem").count(), 1);
+    await staff.getByText("soporte", { exact: true }).waitFor();
+    await students.getByText("alumna", { exact: true }).waitFor();
+    assert.equal(await button("Dar de baja a encargado").count(), 0);
+    await check("cuentas");
+    await click("Dar de baja a soporte");
+    await click("Cancelar");
+    await click("Dar de baja a soporte");
+    await click("Confirmar baja");
+    await staff.getByText("De baja", { exact: true }).waitFor();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await check("cuentas-movil");
+    await click("Reactivar a soporte");
+    await click("Confirmar reactivación");
+    await button("Dar de baja a soporte").waitFor();
+    await click("Dar de baja a alumna");
+    await click("Confirmar baja");
+    await students.getByText("De baja", { exact: true }).waitFor();
+    await p.reload();
+    await click("Cuentas");
+    await click("Reactivar a alumna");
+    await click("Confirmar reactivación");
+    await button("Dar de baja a alumna").waitFor();
+    await p.setViewportSize({ width: 1280, height: 900 });
     await click("Inventario");
     await click("Registrar equipo");
     for (const [k, v] of Object.entries({

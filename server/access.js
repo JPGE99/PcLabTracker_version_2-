@@ -2,7 +2,8 @@ import { randomBytes, createHash } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { join } from "node:path";
 import bcrypt from "bcryptjs";
-import { admin, body, string, requireThat, validState } from "./core.js";
+import { admin, body, found, string, requireThat, validState } from "./core.js";
+import { stamp } from "./time.js";
 import { atomic } from "./db.js";
 
 const secret = () => randomBytes(32).toString("hex");
@@ -30,7 +31,23 @@ function credentials(input) {
   return [name, pass];
 }
 
-export async function enroll(db, input, initial = false) {
+function currentUser(db, id, version) {
+  return db
+    .prepare(
+      "SELECT id,username,role,version FROM users WHERE id=? AND active=1 AND version=?",
+    )
+    .get(id, version);
+}
+
+function verifyAdmin(db, actor) {
+  requireThat(
+    currentUser(db, actor.id, actor.version)?.role === "admin",
+    401,
+    "Sesión inválida.",
+  );
+}
+
+export async function enroll(db, input, initial = false, actor = null) {
   const [name, pass] = credentials(input);
   requireThat(["admin", "tecnico", "solicitante"].includes(input.role));
   const hash = await bcrypt.hash(pass, 12);
@@ -39,6 +56,7 @@ export async function enroll(db, input, initial = false) {
       validState(
         input.role === "admin" && !db.prepare("SELECT 1 FROM users").get(),
       );
+    else verifyAdmin(db, actor);
     db.prepare("INSERT INTO users(username,hash,role) VALUES(?,?,?)").run(
       name,
       hash,
@@ -53,6 +71,17 @@ export function access(api, db, dir, origin) {
   store.exec(
     "CREATE TABLE IF NOT EXISTS sessions (sid TEXT PRIMARY KEY, user INTEGER NOT NULL, csrf TEXT NOT NULL, created INTEGER NOT NULL, seen INTEGER NOT NULL) STRICT",
   );
+  // Existing sessions and users start at version zero. A change revokes old cookies permanently.
+  if (
+    !store
+      .prepare("PRAGMA table_info(sessions)")
+      .all()
+      .some((col) => col.name === "version")
+  ) {
+    store.exec(
+      "ALTER TABLE sessions ADD COLUMN version INTEGER NOT NULL DEFAULT 0",
+    );
+  }
   const secure = origin.startsWith("https://");
   const key = secure ? "__Host-plt" : "plt";
   const options = { httpOnly: true, secure, sameSite: "strict", path: "/" };
@@ -90,7 +119,11 @@ export function access(api, db, dir, origin) {
     const [name, pass] = credentials(body(req, "username", "password"));
     const user = db.prepare("SELECT * FROM users WHERE username=?").get(name);
     const matches = await bcrypt.compare(pass, user?.hash || dummy);
-    requireThat(matches && user, 401, "Usuario o contraseña incorrectos.");
+    requireThat(
+      matches && user && user.active && currentUser(db, user.id, user.version),
+      401,
+      "Usuario o contraseña incorrectos.",
+    );
     attempts.set(
       ip,
       attempts.get(ip).filter((t) => t !== attempted),
@@ -100,8 +133,10 @@ export function access(api, db, dir, origin) {
       csrf = secret();
     store.prepare("DELETE FROM sessions WHERE sid=?").run(req.sid);
     store
-      .prepare("INSERT INTO sessions VALUES(?,?,?,?,?)")
-      .run(digest(token), user.id, csrf, now, now);
+      .prepare(
+        "INSERT INTO sessions(sid,user,csrf,created,seen,version) VALUES(?,?,?,?,?,?)",
+      )
+      .run(digest(token), user.id, csrf, now, now, user.version);
     res
       .cookie(key, token, options)
       .json({ username: user.username, role: user.role, csrf });
@@ -113,10 +148,11 @@ export function access(api, db, dir, origin) {
       store.prepare("DELETE FROM sessions WHERE sid=?").run(req.sid);
       requireThat(false, 401, "Inicia sesión para continuar.");
     }
-    const user = db
-      .prepare("SELECT id,username,role FROM users WHERE id=?")
-      .get(s.user);
-    requireThat(user, 401, "Sesión inválida.");
+    const user = currentUser(db, s.user, s.version);
+    if (!user) {
+      store.prepare("DELETE FROM sessions WHERE sid=?").run(req.sid);
+      requireThat(false, 401, "Sesión inválida.");
+    }
     if (!["HEAD", "GET"].includes(req.method))
       requireThat(
         req.get("x-csrf-token") === s.csrf,
@@ -141,13 +177,57 @@ export function access(api, db, dir, origin) {
   });
   api.get("/users", admin, (req, res) =>
     res.json(
-      db.prepare("SELECT username,role FROM users ORDER BY username").all(),
+      db
+        .prepare("SELECT id,username,role,active FROM users ORDER BY username")
+        .all()
+        .map((row) => ({ ...row, active: Boolean(row.active) })),
     ),
   );
   api.post("/users", admin, async (req, res) =>
     res
       .status(201)
-      .json(await enroll(db, body(req, "username", "password", "role"))),
+      .json(
+        await enroll(
+          db,
+          body(req, "username", "password", "role"),
+          false,
+          req.user,
+        ),
+      ),
   );
+  for (const [action, active] of [
+    ["deactivate", 0],
+    ["reactivate", 1],
+  ]) {
+    api.post("/users/:id/" + action, admin, (req, res) => {
+      body(req);
+      requireThat(/^[1-9]\d*$/.test(req.params.id));
+      atomic(db, () => {
+        verifyAdmin(db, req.user);
+        const target = found(
+          db
+            .prepare("SELECT id,active FROM users WHERE id=?")
+            .get(req.params.id),
+        );
+        requireThat(
+          target.id !== req.user.id,
+          409,
+          "No puedes dar de baja tu propia cuenta.",
+        );
+        requireThat(
+          target.active !== active,
+          409,
+          "La cuenta ya tiene ese estado. Actualiza la lista.",
+        );
+        db.prepare(
+          "UPDATE users SET active=?,version=version+1 WHERE id=?",
+        ).run(active, target.id);
+        db.prepare(
+          "INSERT INTO account_changes(target,actor,active,at) VALUES(?,?,?,?)",
+        ).run(target.id, req.user.id, active, stamp());
+      });
+      res.json({ ok: true });
+    });
+  }
   return store;
 }
